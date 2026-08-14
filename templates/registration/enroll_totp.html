@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Secure your account - Scoremark{% endblock %}
+{% block content %}
+<section class="auth-panel wide">
+  <p class="eyebrow">Required security setup</p>
+  <h1>Add an authenticator</h1>
+  <p class="lede">In your authenticator app, add an account manually with this secret.</p>
+  <div class="secret" aria-label="Authenticator secret">{{ secret }}</div>
+  <details><summary>Advanced: provisioning URI</summary><code class="uri">{{ provisioning_uri }}</code></details>
+  <form method="post" class="stacked-form compact" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <label for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>
+    {{ form.code }}{{ form.code.errors }}
+    <button class="button primary" type="submit">Verify and finish</button>
+  </form>
+</section>
+{% endblock %}

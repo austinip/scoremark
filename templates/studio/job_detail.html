@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Job result - Scoremark{% endblock %}
+{% block content %}
+<section class="result-card {% if job.status == 'failed' %}danger{% elif investigation and investigation.state == 'identified' %}success{% endif %}">
+  {% if job.status == 'queued' or job.status == 'processing' %}
+    <p class="eyebrow">Processing</p><h1>Your file is being analyzed</h1><p class="lede">Refresh this page shortly.</p>
+    <a class="button secondary" href="">Refresh status</a>
+  {% elif job.status == 'failed' %}
+    <p class="eyebrow">Could not complete</p><h1>Processing failed safely</h1><p class="lede">{{ job.error }}</p>
+    <a class="button secondary" href="{% if job.kind == 'generate' %}{% url 'studio:generate' %}{% else %}{% url 'studio:investigate' %}{% endif %}">Try another file</a>
+  {% elif job.kind == 'generate' %}
+    <p class="eyebrow">Personalized copy ready</p><h1>{{ job.copy.buyer_name }}</h1>
+    <dl class="result-details"><div><dt>Order</dt><dd>{{ job.copy.order_id }}</dd></div><div><dt>Purchase date</dt><dd>{{ job.copy.purchase_date }}</dd></div><div><dt>Copies licensed</dt><dd>{{ job.copy.licensed_copies }}</dd></div><div><dt>Pages protected</dt><dd>{{ job.copy.page_count }}</dd></div></dl>
+    <a class="button primary" href="{% url 'studio:download' job.id %}">Download protected PDF</a>
+    <p class="fine-print">The download expires {{ job.expires_at|date:"M j, Y, g:i a T" }}.</p>
+  {% elif investigation.state == 'identified' %}
+    <p class="eyebrow">Authenticated match</p><h1>{{ investigation.matched_copy.buyer_name }}</h1>
+    <dl class="result-details"><div><dt>Order</dt><dd>{{ investigation.matched_copy.order_id }}</dd></div><div><dt>Purchase date</dt><dd>{{ investigation.matched_copy.purchase_date }}</dd></div><div><dt>Copies licensed</dt><dd>{{ investigation.matched_copy.licensed_copies }}</dd></div><div><dt>Confidence</dt><dd>{{ investigation.confidence|floatformat:2 }}</dd></div><div><dt>Evidence</dt><dd>{{ investigation.pages_decoded }} authenticated detection{{ investigation.pages_decoded|pluralize }}</dd></div></dl>
+    <a class="button secondary" href="{% url 'studio:investigate' %}">Investigate another file</a>
+  {% else %}
+    <p class="eyebrow">No reliable match</p><h1>Investigation inconclusive</h1>
+    <p class="lede">{{ investigation.evidence.reason|default:"No authenticated forensic token was recovered." }}</p>
+    <p>Try a higher-resolution or less-cropped capture. The system will not guess at a buyer.</p>
+    <a class="button secondary" href="{% url 'studio:investigate' %}">Try stronger evidence</a>
+  {% endif %}
+</section>
+{% endblock %}

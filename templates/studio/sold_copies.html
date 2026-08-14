@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sold copies - Scoremark{% endblock %}
+{% block content %}
+<header class="page-heading compact-heading">
+  <p class="eyebrow">Sales registry</p>
+  <h1>All sold copies</h1>
+  <p class="lede">Search every finalized order and its licensed quantity.</p>
+</header>
+<div class="registry-tools">
+  <form method="get" class="search-bar">
+    <label class="sr-only" for="sales-search">Search buyer or order</label>
+    <input id="sales-search" type="search" name="q" value="{{ query }}" placeholder="Search buyer or order ID">
+    <button class="button secondary" type="submit">Search</button>
+    {% if query %}<a href="{% url 'studio:sold_copies' %}">Clear</a>{% endif %}
+  </form>
+  <a class="button secondary" href="{% url 'studio:export_sold_copies' %}">Export all CSV</a>
+</div>
+<p class="fine-print export-note">The export includes forensic lookup IDs and hashes, but never secret signing keys. Back up your watermark HMAC keys separately in a secure password manager or encrypted vault.</p>
+<section class="card table-card">
+  {% if page.object_list %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Buyer</th><th>Order</th><th>Purchased</th><th>Copies</th><th>Mark</th><th></th></tr></thead>
+      <tbody>{% for copy in page.object_list %}<tr>
+        <td><strong>{{ copy.buyer_name }}</strong></td>
+        <td><code>{{ copy.order_id }}</code></td>
+        <td>{{ copy.purchase_date }}</td>
+        <td>{{ copy.licensed_copies }}</td>
+        <td>{{ copy.get_mark_style_display }}, {{ copy.get_mark_size_display|lower }}<br><small>{{ copy.get_mark_placement_display }}</small></td>
+        <td class="table-action"><a class="danger-link" href="{% url 'studio:delete_copy' copy.id %}">Delete</a></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% if page.paginator.num_pages > 1 %}<nav class="pagination" aria-label="Sales pages">
+      {% if page.has_previous %}<a href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>{% endif %}
+  {% else %}<p class="empty">No sold copies match this search.</p>{% endif %}
+</section>
+{% endblock %}

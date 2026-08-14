@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Personalize a score - Scoremark{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <p class="eyebrow">Create protected copy</p>
+  <h1>Personalize a finished score</h1>
+  <p class="lede">The original notation stays vector-sharp and untouched. Attribution and one thin machine-readable rule stay entirely in a verified blank page margin.</p>
+  <p class="fine-print">A unique order ID is generated automatically after submission.</p>
+</header>
+<div class="form-layout">
+  <form method="post" enctype="multipart/form-data" class="card stacked-form" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button class="button primary" type="submit">Create score preview</button>
+  </form>
+  <aside class="note-card">
+    <h2>Before uploading</h2>
+    <ul>
+      <li>Use the final unsigned export.</li>
+      <li>Remove password protection.</li>
+      <li>Keep a clear outer margin on at least one page edge.</li>
+    </ul>
+    <p>If any page lacks a safe margin, generation stops instead of placing a mark over the music. Source and generated files expire automatically.</p>
+  </aside>
+</div>
+{% endblock %}

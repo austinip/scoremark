@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Music-safe attribution</p>
+    <h1>Protect the score.<br>Preserve the music.</h1>
+    <p class="lede">Add buyer-specific evidence without covering notation, then recover it from a PDF or ordinary screenshot.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="button primary" href="{% url 'studio:generate' %}">Personalize a PDF</a>
+    <a class="button secondary" href="{% url 'studio:investigate' %}">Investigate a leak</a>
+  </div>
+</section>
+<section class="stat-grid" aria-label="Activity summary">
+  <article><span>{{ order_count }}</span><p>personalized orders</p></article>
+  <article><span>{{ licensed_copy_count }}</span><p>copies licensed</p></article>
+  <article><span>{{ identified_count }}</span><p>identified investigations</p></article>
+</section>
+<div class="two-column">
+  <section class="card">
+    <div class="section-heading"><h2>Recent copies</h2><a href="{% url 'studio:generate' %}">New copy</a></div>
+    {% if recent_copies %}
+      <div class="record-list">{% for copy in recent_copies %}<div><strong>{{ copy.buyer_name }}</strong><span>{{ copy.order_id }} · {{ copy.licensed_copies }} cop{{ copy.licensed_copies|pluralize:"y,ies" }} · {{ copy.purchase_date }}</span></div>{% endfor %}</div>
+    {% else %}<p class="empty">No personalized copies yet.</p>{% endif %}
+  </section>
+  <section class="card">
+    <div class="section-heading"><h2>Recent investigations</h2><a href="{% url 'studio:investigate' %}">Upload evidence</a></div>
+    {% if recent_investigations %}
+      <div class="record-list">{% for item in recent_investigations %}<div><strong>{{ item.get_state_display }}</strong><span>{% if item.matched_copy %}{{ item.matched_copy.buyer_name }}{% else %}No reliable match{% endif %} · {{ item.created_at|date:"M j, Y" }}</span></div>{% endfor %}</div>
+    {% else %}<p class="empty">No investigations yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

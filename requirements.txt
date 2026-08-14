@@ -1,0 +1,14 @@
+Django==4.2.23
+django-storages[s3]==1.14.6
+Pillow==11.3.0
+PyMuPDF==1.24.14
+celery==5.4.0
+gunicorn==23.0.0
+numpy==2.0.2
+opencv-python-headless==4.10.0.84
+psycopg[binary]==3.2.9
+pypdf==5.9.0
+reportlab==4.4.3
+qrcode==8.2
+whitenoise==6.9.0
+zxing-cpp==2.3.0

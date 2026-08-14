@@ -1,0 +1,10 @@
+from django.apps import AppConfig
+
+
+class StudioConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "studio"
+    verbose_name = "Watermark Studio"
+
+    def ready(self):
+        from . import checks  # noqa: F401

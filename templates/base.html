@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Scoremark{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'studio/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'studio:dashboard' %}" aria-label="Scoremark home">
+      <span class="brand-mark">S</span><span>Scoremark</span>
+    </a>
+    {% if request.user.is_authenticated and request.session.otp_verified %}
+      <nav aria-label="Primary navigation">
+        <a href="{% url 'studio:generate' %}">Personalize</a>
+        <a href="{% url 'studio:sold_copies' %}">Sold copies</a>
+        <a href="{% url 'studio:investigate' %}">Investigate</a>
+        <form method="post" action="{% url 'studio:logout' %}">{% csrf_token %}<button class="link-button" type="submit">Sign out</button></form>
+      </nav>
+    {% endif %}
+  </header>
+  <main class="shell">
+    {% if messages %}<div class="messages">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">Private forensic attribution for finished music scores.</footer>
+</body>
+</html>

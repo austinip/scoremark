@@ -1,0 +1,31 @@
+services:
+  web:
+    build: .
+    command: gunicorn watermark_app.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 180
+    env_file: .env
+    ports: ["8000:8000"]
+    depends_on: [db, redis]
+    volumes: ["media-data:/app/media"]
+  worker:
+    build: .
+    command: celery -A watermark_app worker -l info --concurrency=2
+    env_file: .env
+    depends_on: [db, redis]
+    volumes: ["media-data:/app/media"]
+  beat:
+    build: .
+    command: celery -A watermark_app beat -l info
+    env_file: .env
+    depends_on: [db, redis]
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: watermark
+      POSTGRES_USER: watermark
+      POSTGRES_PASSWORD: change-me
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+  redis:
+    image: redis:7-alpine
+volumes:
+  postgres-data:
+  media-data:

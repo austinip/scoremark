@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Investigate a copy - Scoremark{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <p class="eyebrow">Recover attribution</p>
+  <h1>Investigate a suspected leak</h1>
+  <p class="lede">Upload an intact PDF or a screenshot. A buyer is shown only after cryptographic verification and a database match.</p>
+</header>
+<div class="form-layout">
+  <form method="post" enctype="multipart/form-data" class="card stacked-form" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field">
+      <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+      {{ form.file }}
+      <small>{{ form.file.help_text }}</small>
+      {{ form.file.errors }}
+    </div>
+    <button class="button primary" type="submit">Analyze evidence</button>
+  </form>
+  <aside class="note-card">
+    <h2>Best evidence</h2>
+    <p>Use the highest-resolution full-page capture available. Intact top or bottom margins and multiple PDF pages provide the strongest signal.</p>
+    <p>If the page margins were cropped away, the print-safe edge mark is gone and the result may be inconclusive.</p>
+  </aside>
+</div>
+{% endblock %}

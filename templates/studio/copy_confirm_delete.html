@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ copy.order_id }} - Scoremark{% endblock %}
+{% block content %}
+<section class="result-card danger">
+  <p class="eyebrow">Permanent deletion</p>
+  <h1>{% if copy.finalized_at %}Delete sold entry?{% else %}Discard draft?{% endif %}</h1>
+  <p class="lede">{{ copy.buyer_name }} · {{ copy.order_id }} · {{ copy.licensed_copies }} cop{{ copy.licensed_copies|pluralize:"y,ies" }}</p>
+  <p>This removes the buyer lookup and any temporary generated files. A leaked copy carrying this ID will no longer resolve to a buyer. This cannot be undone.</p>
+  <div class="button-row">
+    <form method="post">{% csrf_token %}<button class="button danger-button" type="submit">Delete permanently</button></form>
+    <a class="button secondary" href="{% if copy.finalized_at %}{% url 'studio:sold_copies' %}{% else %}{% url 'studio:preview' copy.jobs.first.id %}{% endif %}">Cancel</a>
+  </div>
+</section>
+{% endblock %}

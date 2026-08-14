@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Preview sale - Scoremark{% endblock %}
+{% block extra_head %}<script src="{% static 'studio/preview.js' %}" defer></script>{% endblock %}
+{% block content %}
+<header class="page-heading compact-heading">
+  <p class="eyebrow">Draft order {{ job.copy.order_id }}</p>
+  <h1>Check before exporting</h1>
+  <p class="lede">Review every rendered page before exporting. The sale is not recorded as sold until you approve it.</p>
+</header>
+
+{% if job.status == 'failed' %}
+  <section class="result-card danger">
+    <p class="eyebrow">Preview failed</p>
+    <h2>The selected mark could not be placed safely</h2>
+    <p>{{ job.error }}</p>
+  </section>
+  <section class="card preview-retry">
+    <h2>Try different mark settings</h2>
+    <form method="post" class="stacked-form compact" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>
+      {% endfor %}
+      <button class="button secondary" type="submit">Generate another preview</button>
+    </form>
+  </section>
+{% elif job.status == 'queued' or job.status == 'processing' %}
+  <section class="result-card">
+    <p class="eyebrow">Rendering preview</p>
+    <h2>Your score is being checked</h2>
+    <p>Refresh this page shortly.</p>
+    <a class="button secondary" href="">Refresh</a>
+  </section>
+{% else %}
+  <div class="preview-layout">
+    <figure
+      class="score-preview"
+      id="score-preview"
+      data-preview-page="{{ preview_page }}"
+      data-preview-pages="{{ page_count }}"
+      data-preview-image-url="{% url 'studio:preview_image' job.id %}"
+    >
+      <img src="{% url 'studio:preview_image' job.id %}?page={{ preview_page }}" alt="Rendered page {{ preview_page }} of the personalized score" data-preview-image>
+      <figcaption>
+        <span data-preview-status aria-live="polite">Page {{ preview_page }} of {{ page_count }}</span>
+        {% if page_count > 1 %}<nav class="preview-pages" aria-label="Score preview pages">
+          <a class="button secondary" data-preview-previous href="?page={{ preview_page|add:'-1' }}#score-preview"{% if preview_page <= 1 %} hidden{% endif %}>Previous</a>
+          <a class="button secondary" data-preview-next href="?page={{ preview_page|add:'1' }}#score-preview"{% if preview_page >= page_count %} hidden{% endif %}>Next</a>
+        </nav>{% endif %}
+      </figcaption>
+    </figure>
+    <aside class="preview-controls card">
+      <h2>Mark settings</h2>
+      <form method="post" class="stacked-form compact" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>
+        {% endfor %}
+        <button class="button secondary" type="submit">Update preview</button>
+      </form>
+      <hr>
+      <dl class="preview-summary">
+        <div><dt>Buyer</dt><dd>{{ job.copy.buyer_name }}</dd></div>
+        <div><dt>Copies</dt><dd>{{ job.copy.licensed_copies }}</dd></div>
+        <div><dt>Order</dt><dd>{{ job.copy.order_id }}</dd></div>
+      </dl>
+      <form method="post" action="{% url 'studio:approve_preview' job.id %}">{% csrf_token %}
+        <button class="button primary full" type="submit">Approve and export PDF</button>
+      </form>
+      <a class="danger-link" href="{% url 'studio:delete_copy' job.copy.id %}">Discard this draft</a>
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}

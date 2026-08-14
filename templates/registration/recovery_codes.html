@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Recovery codes - Scoremark{% endblock %}
+{% block content %}
+<section class="auth-panel wide">
+  <p class="eyebrow">One-time display</p>
+  <h1>Save your recovery codes</h1>
+  <p class="lede">Store these offline. Each code can replace an authenticator code once.</p>
+  <div class="recovery-grid">{% for code in codes %}<code>{{ code }}</code>{% endfor %}</div>
+  <a class="button primary" href="{% url 'studio:dashboard' %}">I saved them</a>
+</section>
+{% endblock %}
